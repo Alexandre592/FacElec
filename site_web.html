@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FaceElec - Vérification de Mandat</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #f4f7f6; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            margin: 0; 
+        }
+        .container { 
+            background: white; 
+            padding: 30px; 
+            border-radius: 8px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); 
+            width: 100%; 
+            max-width: 400px; 
+        }
+        h2 { 
+            color: #00684A; /* Vert foncé MongoDB */
+            text-align: center; 
+            margin-bottom: 20px;
+        }
+        .form-group { 
+            margin-bottom: 15px; 
+        }
+        label { 
+            display: block; 
+            font-weight: bold; 
+            margin-bottom: 5px; 
+            color: #333; 
+        }
+        input[type="text"], input[type="email"] { 
+            width: 100%; 
+            padding: 10px; 
+            border: 1px solid #ccc; 
+            border-radius: 4px; 
+            box-sizing: border-box; 
+            font-size: 14px;
+        }
+        button { 
+            width: 100%; 
+            padding: 12px; 
+            background-color: #00ED64; /* Vert clair MongoDB */
+            color: #001E2B; 
+            border: none; 
+            border-radius: 4px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            font-size: 16px; 
+            margin-top: 10px;
+        }
+        button:hover { 
+            background-color: #00c753; 
+        }
+        #resultat { 
+            margin-top: 20px; 
+            padding: 15px; 
+            border-radius: 4px; 
+            display: none; 
+            text-align: center; 
+            font-size: 15px;
+        }
+        .success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .loading { background-color: #e2e3e5; color: #383d41; border: 1px solid #d6d8db; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Portail FaceElec</h2>
+    <form id="mandatForm">
+        <div class="form-group">
+            <label for="dossier">Numéro de Dossier :</label>
+            <input type="text" id="dossier" name="dossier" placeholder="Ex: DOSS-10293" required>
+        </div>
+        <div class="form-group">
+            <label for="email">E-mail du compte :</label>
+            <input type="email" id="email" name="email" placeholder="Ex: compta@techsolutions.fr" required>
+        </div>
+        <button type="submit">Vérifier le mandat</button>
+    </form>
+
+    <div id="resultat"></div>
+</div>
+
+<script>
+    document.getElementById('mandatForm').addEventListener('submit', function(e) {
+        // Empêche la page de se recharger au clic
+        e.preventDefault(); 
+
+        // Récupère les valeurs tapées par l'utilisateur
+        const dossier = document.getElementById('dossier').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const resultatDiv = document.getElementById('resultat');
+
+        // Affiche l'état de chargement
+        resultatDiv.style.display = 'block';
+        resultatDiv.className = 'loading';
+        resultatDiv.innerHTML = 'Recherche dans la base de données...';
+
+        /* 
+        ================================================================
+        ⚠️ IMPORTANT (LA SÉCURITÉ) : 
+        Une page HTML "front-end" ne doit JAMAIS se connecter directement 
+        à MongoDB, sinon n'importe qui pourrait lire votre mot de passe 
+        en faisant "Clic droit -> Afficher le code source".
+        
+        Dans la version finale, ce code JavaScript fera une requête (fetch) 
+        vers votre serveur Railway (Node.js ou Python), qui lui, interrogera MongoDB.
+        ================================================================
+        */
+
+        // Simulation de l'appel au serveur (avec 1.5 seconde d'attente)
+        setTimeout(() => {
+            // On vérifie si les infos correspondent au JSON qu'on a créé tout à l'heure
+            if (dossier === "DOSS-10293" && email === "compta@techsolutions.fr") {
+                resultatDiv.className = 'success';
+                resultatDiv.innerHTML = `
+                    <strong>✅ Dossier trouvé (Tech Solutions)</strong><br><br>
+                    Statut du mandat : <strong>❌ Non signé</strong><br><br>
+                    <button style="background-color: #001E2B; color: white; padding: 8px;">Relancer le client</button>
+                `;
+            } else {
+                resultatDiv.className = 'error';
+                resultatDiv.innerHTML = "<strong>❌ Erreur</strong><br>Aucun dossier ne correspond à cet email et ce numéro de dossier.";
+            }
+        }, 1500); 
+    });
+</script>
+
+</body>
+</html>
